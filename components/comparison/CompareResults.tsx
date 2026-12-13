@@ -470,7 +470,7 @@ export function CompareResults({ load = loadComparison, costSources = null }: Co
         </div>
       </div>
 
-      <ServeItImport />
+      <ServeItImport predictions={entries} />
 
       {notice != null && (
         <Alert
