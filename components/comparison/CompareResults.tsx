@@ -28,6 +28,7 @@ import TrashIcon from '@patternfly/react-icons/dist/esm/icons/trash-icon';
 import Link from 'next/link';
 
 import { DeployArtifactButton } from '@/components/deploy/DeployArtifactButton';
+import { ServeItImport } from '@/components/comparison/ServeItImport';
 import { useSettings } from '@/contexts/SettingsContext';
 import { comparisonCsv } from '@/lib/comparison/csv';
 import { comparisonDeployDisabledReason } from '@/lib/comparison/deployment';
@@ -468,6 +469,8 @@ export function CompareResults({ load = loadComparison, costSources = null }: Co
           </p>
         </div>
       </div>
+
+      <ServeItImport />
 
       {notice != null && (
         <Alert
