@@ -50,6 +50,7 @@ import { isSizingProjection } from '@/lib/pareto/recommendation';
 import { statusForModel, type ModelCheckStatus, type ModelStatusCheck } from '@/lib/model-status';
 import { CopyLinkButton } from '@/components/help/CopyLinkButton';
 import { SaveToComparisonButton } from '@/components/comparison/SaveToComparisonButton';
+import { serveItRecipe } from '@/lib/measurements/serveit-recipe';
 import { DeployArtifactButton } from '@/components/deploy/DeployArtifactButton';
 import { DeployArtifactDialog } from '@/components/deploy/DeployArtifactDialog';
 import type { Candidate } from '@/lib/types/pareto';
@@ -1214,6 +1215,17 @@ export default function Sizing() {
     return null;
   };
 
+  const serveItHandoff = result && params && !inputsDirty && !isLoading ? serveItRecipe(params, result) : null;
+  const downloadServeItHandoff = () => {
+    if (!serveItHandoff) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(serveItHandoff, null, 2)], { type: 'application/json' }));
+    const anchor = window.document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'configiq-serveit-recipe.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className={styles.page}>
       {/* ─── Header ─── */}
@@ -1231,6 +1243,7 @@ export default function Sizing() {
               disabledReason={save.disabledReason}
               accessibleName={save.accessibleName ?? undefined}
             />
+            {serveItHandoff && <Button variant="secondary" onClick={downloadServeItHandoff}>Export to ServeIt</Button>}
             {deploymentEnabled && (
               <DeployArtifactButton
                 engine={deploy.target?.engine ?? null}
