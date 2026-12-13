@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Alert, Button, FormGroup } from '@patternfly/react-core';
 import { MAX_BUNDLE_BYTES, parseServeItBundle, type ServeItBundle } from '@/lib/measurements/serveit';
 import type { ComparisonEntry } from '@/lib/comparison/types';
+import { comparability } from '@/lib/measurements/comparability';
 
 function value(value: unknown, unit = ''): string {
   return typeof value === 'number' && Number.isFinite(value) ? `${value.toLocaleString()}${unit}` : 'Not reported';
@@ -56,7 +57,8 @@ export function ServeItImport({ predictions = [] }: { predictions?: ComparisonEn
             <p>Duration: {value(item.termination.benchmark_duration_s, ' s')} / {value(item.termination.configured_duration_s, ' s')} configured · end: {item.termination.measurement_end_reason ?? 'unknown'} · GPU: {item.environment.gpu_model ?? 'not reported'}</p>
             {prediction && <>
               <Alert isInline variant="warning" title="Compare assumptions before interpreting these figures">
-                The exported bundle does not establish all hardware and deployed settings. Verify workload, percentile, runtime and topology; these values are not automatically validated as comparable.
+                <ul>{comparability(prediction, item).map(issue => <li key={issue}>{issue}</li>)}</ul>
+                Prediction statistics may not be p50; verify metric definitions before interpreting differences.
               </Alert>
               <p>Prediction · {prediction.model} · {prediction.systemLabel} · input {value(prediction.workload.isl)} / output {value(prediction.workload.osl)} · concurrency {value(prediction.workload.concurrency)} · TP {value(prediction.topology.tp)}</p>
               <table>
