@@ -21,7 +21,7 @@ import styles from './Performance.module.css';
 import { Term, FlipTile, Sparkline, useCountUp } from './performanceHelpers';
 import { TourButton } from '@/components/help/TourButton';
 import { DebugPanel } from '@/components/DebugPanel/DebugPanel';
-import { exchangeRuns } from '@/lib/debug/types';
+import { exchangeRuns, parseDebugRecord } from '@/lib/debug/types';
 import type { GlossaryId } from '@/lib/help/glossary';
 import { fetchModelConfig, type HFModelConfig } from '@/lib/huggingface/fetch-config';
 import { fetchEstimateAsInferenceResult, EstimateError, isMoeConfig, type EstimateAdapterInput } from '@/lib/api/estimate-adapter';
@@ -72,6 +72,7 @@ import { SharedViewProvenance } from '@/components/ui/SharedViewProvenance';
 import { CopyLinkButton } from '@/components/help/CopyLinkButton';
 import { SaveToComparisonButton } from '@/components/comparison/SaveToComparisonButton';
 import { DeployArtifactButton } from '@/components/deploy/DeployArtifactButton';
+import { BenchmarkJobButton } from '@/components/deploy/BenchmarkJobButton';
 import { buildPredictEntry } from '@/lib/comparison/predict-entry';
 
 /**
@@ -1695,6 +1696,9 @@ export default function Performance() {
               buildEntry={buildComparisonEntry}
               disabledReason={comparisonDisabledReason}
             />
+            <BenchmarkJobButton engine={testResult?.engine ?? null} system={gpu} simulator={testResult?.simulator ?? ''}
+              inputTokens={testISL} outputTokens={testOSL} concurrency={testConcurrentUsers} prefixTokens={testPrefix}
+              debug={parseDebugRecord(debugResponse?.debug)} disabledReason={deployDisabledReason} />
             {deploymentEnabled && (
               <DeployArtifactButton
                 engine={testResult?.engine ?? null}
@@ -2757,4 +2761,3 @@ export default function Performance() {
     </div>
   );
 }
-

@@ -16,7 +16,7 @@ import { WarningPanel } from '@/components/ui/WarningPanel';
 import { ApiErrorAlert } from '@/components/ui/ApiErrorAlert';
 import { backendDisplayLabel } from '@/lib/backend-labels';
 import { DebugPanel } from '@/components/DebugPanel/DebugPanel';
-import { exchangeRuns } from '@/lib/debug/types';
+import { exchangeRuns, parseDebugRecord } from '@/lib/debug/types';
 
 import styles from './Sizing.module.css';
 import { fetchModelConfig } from '@/lib/huggingface/fetch-config';
@@ -50,7 +50,7 @@ import { isSizingProjection } from '@/lib/pareto/recommendation';
 import { statusForModel, type ModelCheckStatus, type ModelStatusCheck } from '@/lib/model-status';
 import { CopyLinkButton } from '@/components/help/CopyLinkButton';
 import { SaveToComparisonButton } from '@/components/comparison/SaveToComparisonButton';
-import { serveItRecipe } from '@/lib/measurements/serveit-recipe';
+import { BenchmarkJobButton } from '@/components/deploy/BenchmarkJobButton';
 import { DeployArtifactButton } from '@/components/deploy/DeployArtifactButton';
 import { DeployArtifactDialog } from '@/components/deploy/DeployArtifactDialog';
 import type { Candidate } from '@/lib/types/pareto';
@@ -1119,6 +1119,9 @@ export default function Sizing() {
     candidates: sweepCandidateRows,
     selectedCandidateId,
   });
+  const sweepDebug = Array.isArray(debugResponse)
+    ? debugResponse.map(response => parseDebugRecord(response.debug)).find(Boolean) ?? null
+    : null;
 
   /**
    * The link for the run being saved.
@@ -1215,17 +1218,6 @@ export default function Sizing() {
     return null;
   };
 
-  const serveItHandoff = result && params && !inputsDirty && !isLoading ? serveItRecipe(params, result) : null;
-  const downloadServeItHandoff = () => {
-    if (!serveItHandoff) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(serveItHandoff, null, 2)], { type: 'application/json' }));
-    const anchor = window.document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'configiq-serveit-recipe.json';
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className={styles.page}>
       {/* ─── Header ─── */}
@@ -1243,7 +1235,11 @@ export default function Sizing() {
               disabledReason={save.disabledReason}
               accessibleName={save.accessibleName ?? undefined}
             />
-            {serveItHandoff && <Button variant="secondary" onClick={downloadServeItHandoff}>Export to ServeIt</Button>}
+            <BenchmarkJobButton engine={deploy.target?.engine ?? null} system={deploy.target?.system ?? ''}
+              simulator={runMode === 'pareto' ? sweepCandidateRows.find(candidate => candidate.candidate_id === selectedCandidateId)?.simulator ?? '' : result?.simulator ?? ''}
+              inputTokens={deploy.target?.isl ?? 0} outputTokens={deploy.target?.osl ?? 0}
+              concurrency={deploy.target?.concurrency ?? null} prefixTokens={params?.prefix ?? 0}
+              debug={runMode === 'pareto' ? sweepDebug : result?.debug} disabledReason={deploy.disabledReason} />
             {deploymentEnabled && (
               <DeployArtifactButton
                 engine={deploy.target?.engine ?? null}
